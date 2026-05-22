@@ -32,20 +32,6 @@ describe('SignInController', () => {
     expect(signInUseCase.execute).toHaveBeenCalledWith(body)
   })
 
-  test('should call sign in use case only with accepted sign in input fields', async () => {
-    const request = {
-      body: {
-        email: body['email'] as string,
-        password: body['password'] as string,
-        anyField: 'any_value',
-      },
-    }
-
-    await sut.handle(request)
-
-    expect(signInUseCase.execute).toHaveBeenCalledWith(body)
-  })
-
   test('should return 200 and access token when credentials are valid', async () => {
     const request: Request<ResquestBody> = {
       body,
@@ -75,14 +61,29 @@ describe('SignInController', () => {
   })
 
   test('should return 400 when email is not a string', async () => {
-    const req = { body: { email: 0 as unknown as string, password } }
-    const response = await sut.handle(req)
+    const request = { body: { email: 0 as unknown as string, password } }
+    const response = await sut.handle(request)
     expect(response.statusCode).toBe(400)
   })
 
   test('should return 400 when password is not a string', async () => {
-    const req = { body: { email, password: true as unknown as string } }
-    const response = await sut.handle(req)
+    const request = { body: { email, password: true as unknown as string } }
+    const response = await sut.handle(request)
+    expect(response.statusCode).toBe(400)
+  })
+
+  test('should not call sign in use case when request is invalid', async () => {
+    const request = {
+      body: {
+        email,
+        password,
+        someProp: 'extra_prop',
+      },
+    }
+
+    const response = await sut.handle(request as unknown as Request<ResquestBody>)
+
+    expect(signInUseCase.execute).not.toHaveBeenCalled()
     expect(response.statusCode).toBe(400)
   })
 })

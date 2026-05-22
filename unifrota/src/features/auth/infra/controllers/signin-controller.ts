@@ -1,3 +1,5 @@
+import z from 'zod'
+
 import type { SignInInput, SignInOutput, SignInUseCaseInterface } from '#src/features/auth/app/usecases/signin-usecase'
 import type { Controller, Request, Response } from '#src/shared/contracts/controller'
 
@@ -8,16 +10,25 @@ export class SignInController implements Controller<ResquestBody, ResponseBody> 
   constructor(private readonly signInUseCase: SignInUseCaseInterface) {}
 
   async handle(request: Request<ResquestBody>): Promise<Response<ResponseBody>> {
-    if (!request.body) return { statusCode: 400 }
-    if (request.body.email === undefined || request.body.password === undefined) return { statusCode: 400 }
-    if (typeof request.body.email !== 'string') return { statusCode: 400 }
-    if (typeof request.body.password !== 'string') return { statusCode: 400 }
+    const { body } = request
+    const schema = z
+      .object({
+        email: z.string(),
+        password: z.string(),
+      })
+      .strict()
+
+    const { success } = schema.safeParse(body)
+    if (!success) return { statusCode: 400 }
+    if (!body) return { statusCode: 400 }
 
     const input: SignInInput = {
-      email: request.body.email,
-      password: request.body.password ?? '',
+      email: body.email ?? '',
+      password: body.password ?? '',
     }
+
     await this.signInUseCase.execute(input)
+
     return { statusCode: 200 }
   }
 }
