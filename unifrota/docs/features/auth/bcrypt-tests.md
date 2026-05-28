@@ -27,3 +27,20 @@ Verifica que um hash malformado resulta em `false` quando a biblioteca assim res
 
 **8. `should reject with an error if the BCrypt library throws during compare`**
 Verifica que, em caso de falha inesperada da biblioteca `BCrypt`, a `Promise` é rejeitada com erro apropriado — sem silenciar a exceção nem retornar `false` artificialmente.
+
+---
+
+### Conformidade estrutural com a interface
+
+**9. `should implement the PasswordComparer interface`**
+Verifica em tempo de teste que o adaptador expõe o método `compare` com a assinatura esperada pela interface `PasswordComparer`.
+
+---
+
+### Observações arquiteturais relevantes
+
+- Os testes de `BCryptAdapter` devem fazer _mock_ da dependência `BCrypt`, pois testes de unidade na camada de infraestrutura devem verificar a adaptação do contrato sem depender do comportamento real da biblioteca externa.
+
+- O adaptador não deve validar regras de domínio, normalizar senha, interpretar formato de hash ou converter falhas de comparação em erros de autenticação. Essas decisões pertencem ao caso de uso, aos objetos de domínio ou à própria biblioteca BCrypt, conforme o limite de responsabilidade de cada camada.
+
+- O teste de conformidade estrutural tem valor em TypeScript estrito porque garante que o adaptador satisfaz o contrato `PasswordComparer` consumido pelo `SignInUseCase`, preservando a direção de dependência indicada no diagrama.
